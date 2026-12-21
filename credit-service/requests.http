@@ -1,0 +1,26 @@
+###
+POST http://localhost:8059/credits
+X-User-Id: client1
+Content-Type: application/json
+
+{
+  "amount": 50000,
+  "durationMonths": 24
+}
+###
+GET http://localhost:8059/credits/me
+X-User-Id: client1
+
+###
+GET http://localhost:8059/credits/me/CR-EAFCFEE5
+X-User-Id: client2
+
+###
+PUT http://localhost:8059/credits/CR-EAFCFEE5/decision
+X-User-Id: conseiller1
+Content-Type: application/json
+
+{
+  "accepted": true,
+  "reason": "Dossier solide"
+}

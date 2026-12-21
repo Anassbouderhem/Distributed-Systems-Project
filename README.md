@@ -223,3 +223,48 @@ Les messages envoyés par des bots sont ignorés afin d'éviter les boucles de r
 ![Chatbot sur Discord](screenshots/chatbot-discord.png)
 
 ---
+
+# Partie 3 : Demandes de crédit
+
+## Credit-Service
+
+Microservice des demandes de crédit (port `8059`), avec sa propre base H2 sur fichier. Une demande reçoit une référence et le statut `EN_ATTENTE`. Une fois acceptée ou refusée, sa décision ne peut plus changer.
+
+| Méthode | Endpoint | Description |
+|---|---|---|
+| POST | `/credits` | Déposer une demande |
+| GET | `/credits/me` | Lister mes demandes |
+| GET | `/credits/me/{reference}` | Consulter une de mes demandes |
+| GET | `/credits` | Lister toutes les demandes (conseiller) |
+| PUT | `/credits/{reference}/decision` | Accepter ou refuser avec un motif |
+
+Règles de validation : montant entre 1 000 et 1 000 000, durée entre 6 et 360 mois, motif obligatoire (250 caractères maximum).
+
+### Scénarios de test
+
+Les requêtes se trouvent dans `credit-service/requests.http` et s'exécutent dans l'ordre depuis IntelliJ IDEA.
+
+#### Dépôt d'une demande valide
+
+La demande est créée (`201`) avec une référence et le statut `EN_ATTENTE`.
+
+![Dépôt d'une demande](screenshots/credit-depot.png)
+
+#### Consultation de mes demandes
+
+Le client retrouve ses propres demandes (`200`).
+
+![Mes demandes](screenshots/credit-mes-demandes.png)
+
+#### Consultation par un autre client
+
+L'accès à la demande d'un autre client est refusé (`403`).
+
+![Accès interdit](screenshots/credit-acces-interdit.png)
+
+#### Décision du conseiller
+
+La demande est acceptée avec un motif (`200`).
+
+![Décision du conseiller](screenshots/credit-decision.png)
+---
