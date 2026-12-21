@@ -24,3 +24,70 @@ Content-Type: application/json
   "accepted": true,
   "reason": "Dossier solide"
 }
+
+
+### Token client1
+POST http://localhost:8080/realms/ebank/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=angular-front&username=client1&password=1234
+
+> {% client.global.set("client1", response.body.access_token); %}
+
+### Token client2
+POST http://localhost:8080/realms/ebank/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=angular-front&username=client2&password=1234
+
+> {% client.global.set("client2", response.body.access_token); %}
+
+
+### Token conseiller1
+POST http://localhost:8080/realms/ebank/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=angular-front&username=conseiller1&password=1234
+
+> {% client.global.set("conseiller", response.body.access_token); %}
+
+
+### Dépôt
+POST http://localhost:8059/credits
+Authorization: Bearer {{client1}}
+Content-Type: application/json
+
+{
+  "amount": 50000,
+  "durationMonths": 24
+}
+
+### Mes demandes sans token
+GET http://localhost:8059/credits/me
+
+### Mes demandes
+GET http://localhost:8059/credits/me
+Authorization: Bearer {{client1}}
+
+### Un autre client consulte la demande
+GET http://localhost:8059/credits/me/CR-43335BE5
+Authorization: Bearer {{client2}}
+
+
+### Un client demande la liste du conseiller
+GET http://localhost:8059/credits
+Authorization: Bearer {{client1}}
+
+### Le conseiller liste toutes les demandes
+GET http://localhost:8059/credits
+Authorization: Bearer {{conseiller}}
+
+### Décision du conseiller
+PUT http://localhost:8059/credits/CR-43335BE5/decision
+Authorization: Bearer {{conseiller}}
+Content-Type: application/json
+
+{
+  "accepted": true,
+  "reason": "Dossier solide"
+}

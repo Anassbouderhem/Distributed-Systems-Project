@@ -267,4 +267,87 @@ L'accès à la demande d'un autre client est refusé (`403`).
 La demande est acceptée avec un motif (`200`).
 
 ![Décision du conseiller](screenshots/credit-decision.png)
+
+
+Règles de validation : montant entre 1 000 et 1 000 000, durée entre 6 et 360 mois, motif obligatoire (250 caractères maximum).
+
+### Sécurité (Keycloak)
+
+Les API sont protégées par OAuth 2.0 (JWT émis par Keycloak, realm `ebank`). Les droits sont appliqués côté serveur dans `SecurityConfig`. L'identité du client provient du token (`sub`), jamais d'un paramètre de la requête.
+
+| Rôle | Droits |
+|---|---|
+| `CLIENT` | Déposer une demande, consulter uniquement les siennes |
+| `CONSEILLER` | Lister toutes les demandes, décider, accéder au tableau de bord |
+
+Comptes de démonstration (mot de passe `1234`) : `client1`, `client2`, `conseiller1`.
+
+#### Configuration de Keycloak
+
+Démarrer Keycloak en local (`kc start-dev`, port 8080), puis importer `keycloak/ebank-realm.json` depuis la console d'administration (Create realm → Browse).
+
+![Realm ebank](screenshots/keycloak.png)
+
+### Lancement
+
+Démarrer Keycloak et `discovery-service`, puis :
+
+```bash
+cd credit-service
+./mvnw spring-boot:run
+```
+
+### Scénarios de test
+
+Les requêtes se trouvent dans `credit-service/requests.http` et s'exécutent dans l'ordre depuis IntelliJ IDEA.
+
+#### Obtention d'un token
+
+Le client s'authentifie auprès de Keycloak et reçoit un token JWT.
+
+![Token client1](screenshots/credit-token.png)
+
+#### Dépôt d'une demande valide
+
+La demande est créée (`201`) avec une référence et le statut `EN_ATTENTE`.
+
+![Dépôt d'une demande](screenshots/credit-depot-security.png)
+
+#### Consultation de mes demandes
+
+Le client retrouve ses propres demandes (`200`).
+
+![Mes demandes](screenshots/credit-mes-demandes-security.png)
+
+#### Consultation par un autre client
+
+L'accès à la demande d'un autre client est refusé (`403`).
+
+![Accès interdit](screenshots/credit-acces-interdit-security.png)
+
+#### Un client n'accède pas aux fonctions du conseiller
+
+Un client ne peut ni lister toutes les demandes ni prendre une décision (`403`).
+
+![Rôle interdit](screenshots/credit-role-interdit-security.png)
+
+#### Le conseiller liste toutes les demandes
+
+Le conseiller voit les demandes de tous les clients (`200`).
+
+![Liste du conseiller](screenshots/credit-liste-conseiller-security.png)
+
+#### Décision du conseiller
+
+La demande est acceptée avec un motif (`200`). Une seconde décision sur la même demande est refusée (`409`).
+
+![Décision du conseiller](screenshots/credit-decision-security.png)
+
+#### Requête sans token
+
+Sans authentification, l'API répond `401`.
+
+![Sans token](screenshots/credit-sans-token.png)
+
 ---
+
