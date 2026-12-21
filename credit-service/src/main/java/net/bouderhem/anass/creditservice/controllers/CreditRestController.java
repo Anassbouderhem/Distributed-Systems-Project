@@ -7,6 +7,8 @@ import net.bouderhem.anass.creditservice.entities.CreditRequest;
 import net.bouderhem.anass.creditservice.enums.Channel;
 import net.bouderhem.anass.creditservice.services.CreditService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,20 +24,20 @@ public class CreditRestController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public CreditRequest create(@RequestHeader("X-User-Id") String userId,
+    public CreditRequest create(@AuthenticationPrincipal Jwt jwt,
                                 @Valid @RequestBody CreditForm form) {
-        return service.create(userId, form, Channel.ANGULAR);
+        return service.create(jwt.getSubject(), form, Channel.ANGULAR);
     }
 
     @GetMapping("/me")
-    public List<CreditRequest> mine(@RequestHeader("X-User-Id") String userId) {
-        return service.findMine(userId);
+    public List<CreditRequest> mine(@AuthenticationPrincipal Jwt jwt) {
+        return service.findMine(jwt.getSubject());
     }
 
     @GetMapping("/me/{reference}")
-    public CreditRequest mine(@RequestHeader("X-User-Id") String userId,
+    public CreditRequest mine(@AuthenticationPrincipal Jwt jwt,
                               @PathVariable String reference) {
-        return service.findMine(userId, reference);
+        return service.findMine(jwt.getSubject(), reference);
     }
 
     @GetMapping
@@ -44,9 +46,9 @@ public class CreditRestController {
     }
 
     @PutMapping("/{reference}/decision")
-    public CreditRequest decide(@RequestHeader("X-User-Id") String userId,
+    public CreditRequest decide(@AuthenticationPrincipal Jwt jwt,
                                 @PathVariable String reference,
                                 @Valid @RequestBody DecisionForm form) {
-        return service.decide(reference, form, userId);
+        return service.decide(reference, form, jwt.getSubject());
     }
 }
