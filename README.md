@@ -349,5 +349,17 @@ Sans authentification, l'API répond `401`.
 
 ![Sans token](screenshots/credit-sans-token.png)
 
----
+### Interface Angular (client)
 
+Connexion via Keycloak (OpenID Connect, PKCE) puis dépôt d'une demande en deux temps : saisie, récapitulatif, confirmation explicite. La référence est affichée après le dépôt.
+
+![Connexion Keycloak](screenshots/angular-login.png)
+
+![Formulaire de dépôt](screenshots/angular-depot-form.png)
+
+![Confirmation](screenshots/angular-depot-confirm.png)
+
+![Référence reçue](screenshots/angular-depot-reference.png)
+
+![Mes demandes](screenshots/angular-mes-demandes.png)
+---
