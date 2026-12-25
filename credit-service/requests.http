@@ -91,3 +91,19 @@ Content-Type: application/json
   "accepted": true,
   "reason": "Dossier solide"
 }
+
+### Tableau de bord du conseiller
+GET http://localhost:8059/credits/stats
+Authorization: Bearer {{conseiller}}
+
+### Filtre sur la période de dépôt
+GET http://localhost:8059/credits/stats?from=2026-12-01&to=2026-12-31
+Authorization: Bearer {{conseiller}}
+
+### Période sans demande
+GET http://localhost:8059/credits/stats?from=2020-01-01&to=2020-01-31
+Authorization: Bearer {{conseiller}}
+
+### Un client demande le tableau de bord
+GET http://localhost:8059/credits/stats
+Authorization: Bearer {{client1}}
