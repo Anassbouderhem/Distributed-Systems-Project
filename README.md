@@ -237,6 +237,7 @@ Microservice des demandes de crédit (port `8059`), avec sa propre base H2 sur f
 | GET | `/credits/me/{reference}` | Consulter une de mes demandes |
 | GET | `/credits` | Lister toutes les demandes (conseiller) |
 | PUT | `/credits/{reference}/decision` | Accepter ou refuser avec un motif |
+| GET | `/credits/stats?from=&to=` | Compteurs par statut et délai moyen de décision (conseiller) |
 
 Règles de validation : montant entre 1 000 et 1 000 000, durée entre 6 et 360 mois, motif obligatoire (250 caractères maximum).
 
@@ -362,4 +363,24 @@ Connexion via Keycloak (OpenID Connect, PKCE) puis dépôt d'une demande en deux
 ![Référence reçue](screenshots/angular-depot-reference.png)
 
 ![Mes demandes](screenshots/angular-mes-demandes.png)
+
+### Interface Angular (conseiller)
+
+Le conseiller consulte les demandes des deux canaux (Angular et Telegram), les accepte ou les refuse avec un motif, et suit les indicateurs. Le filtre de période porte sur la date de dépôt.
+
+![Tableau de bord](screenshots/angular-dashboard.png)
+
+![Décision avec motif](screenshots/angular-conseiller-decision.png)
+
+![Tableau de bord](screenshots/angular-dashboard.png)
+
+![Statut mis à jour côté client](screenshots/angular-client-statut.png)
+
+#### Tests de l'API du tableau de bord
+
+![Statistiques conseiller](screenshots/credit-stats.png)
+
+![Statistiques conseiller filtrées](screenshots/credit-stats-filtrees.png)
+
+![Statistiques interdites à un client](screenshots/credit-stats-interdit.png)
 ---
