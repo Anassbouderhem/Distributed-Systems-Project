@@ -2,15 +2,18 @@ package net.bouderhem.anass.creditservice.controllers;
 
 import jakarta.validation.Valid;
 import net.bouderhem.anass.creditservice.dto.CreditForm;
+import net.bouderhem.anass.creditservice.dto.CreditStats;
 import net.bouderhem.anass.creditservice.dto.DecisionForm;
 import net.bouderhem.anass.creditservice.entities.CreditRequest;
 import net.bouderhem.anass.creditservice.enums.Channel;
 import net.bouderhem.anass.creditservice.services.CreditService;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -50,5 +53,12 @@ public class CreditRestController {
                                 @PathVariable String reference,
                                 @Valid @RequestBody DecisionForm form) {
         return service.decide(reference, form, jwt.getSubject());
+    }
+
+    @GetMapping("/stats")
+    public CreditStats stats(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return service.stats(from, to);
     }
 }

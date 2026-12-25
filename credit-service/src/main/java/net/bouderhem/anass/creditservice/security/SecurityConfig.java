@@ -38,6 +38,7 @@ public class SecurityConfig {
                         .requestMatchers("/credits/me/**").hasRole("CLIENT")
                         .requestMatchers(HttpMethod.GET, "/credits").hasRole("CONSEILLER")
                         .requestMatchers(HttpMethod.PUT, "/credits/*/decision").hasRole("CONSEILLER")
+                        .requestMatchers(HttpMethod.GET, "/credits/stats").hasRole("CONSEILLER")
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter)))
                 .build();
