@@ -1,14 +1,15 @@
 package net.bouderhem.anass.creditservice.services;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import net.bouderhem.anass.creditservice.dto.CreditForm;
 import net.bouderhem.anass.creditservice.dto.CreditStats;
 import net.bouderhem.anass.creditservice.dto.DecisionForm;
 import net.bouderhem.anass.creditservice.entities.CreditRequest;
 import net.bouderhem.anass.creditservice.enums.Channel;
 import net.bouderhem.anass.creditservice.enums.CreditStatus;
+import net.bouderhem.anass.creditservice.events.CreditEvent;
 import net.bouderhem.anass.creditservice.repository.CreditRequestRepository;
-import org.hibernate.ReadOnlyMode;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -23,13 +24,25 @@ import java.util.List;
 @Transactional
 public class CreditService {
     private final CreditRequestRepository repository;
+    private final ApplicationEventPublisher events;
 
-    public CreditService(CreditRequestRepository repository) {
+    public CreditService(CreditRequestRepository repository, ApplicationEventPublisher events) {
         this.repository = repository;
+        this.events = events;
     }
 
     public CreditRequest create(String clientId, CreditForm form, Channel channel) {
-        return repository.save(new CreditRequest(clientId, form.amount(), form.durationMonths(), channel));
+        CreditRequest saved = repository.save(
+                new CreditRequest(clientId, form.amount(), form.durationMonths(), channel));
+        events.publishEvent(CreditEvent.submitted(saved));
+        return saved;
+    }
+
+    public CreditRequest decide(String reference, DecisionForm form, String advisorId) {
+        CreditRequest credit = find(reference);
+        credit.decide(form.accepted(), form.reason(), advisorId);
+        events.publishEvent(CreditEvent.decided(credit));
+        return credit;
     }
 
     public List<CreditRequest> findMine(String clientId) {
@@ -46,12 +59,6 @@ public class CreditService {
 
     public List<CreditRequest> findAll() {
         return repository.findAll();
-    }
-
-    public CreditRequest decide(String reference, DecisionForm form, String advisorId) {
-        CreditRequest credit = find(reference);
-        credit.decide(form.accepted(), form.reason(), advisorId);
-        return credit;
     }
 
     private CreditRequest find(String reference) {
