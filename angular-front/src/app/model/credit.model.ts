@@ -9,4 +9,11 @@ export interface CreditRequest {
   createdAt: string;
   decidedAt?: string;
   decisionReason?: string;
+  clientId: string;
+}
+export interface CreditStats {
+  pending: number;
+  accepted: number;
+  refused: number;
+  averageDecisionSeconds: number | null;
 }
