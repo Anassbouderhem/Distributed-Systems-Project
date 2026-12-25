@@ -4,6 +4,7 @@
     @if (auth.hasRole('CLIENT')) {
       <li class="nav-item"><a class="nav-link" routerLink="/credits/new">Demander un crédit</a></li>
       <li class="nav-item"><a class="nav-link" routerLink="/credits">Mes demandes</a></li>
+      <li class="nav-item"><a class="nav-link" routerLink="/notifications">Notifications</a></li>
     }
     @if (auth.hasRole('CONSEILLER')) {
       <li class="nav-item"><a class="nav-link" routerLink="/advisor/credits">Demandes</a></li>

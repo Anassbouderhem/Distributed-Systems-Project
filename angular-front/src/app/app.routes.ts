@@ -6,6 +6,7 @@ import {CreditForm} from './credit-form/credit-form';
 import {AdvisorCredits} from './advisor-credits/advisor-credits';
 import {roleGuard} from './guards/role-guard';
 import {Dashboard} from './dashboard/dashboard';
+import {Notifications} from './notifications/notifications';
 
 export const routes: Routes = [
   {path:"accounts", component : Accounts},
@@ -14,4 +15,5 @@ export const routes: Routes = [
   { path: 'credits', component: MyCredits, canActivate: [roleGuard('CLIENT')] },
   { path: 'advisor/credits', component: AdvisorCredits, canActivate: [roleGuard('CONSEILLER')] },
   { path: 'advisor/dashboard', component: Dashboard, canActivate: [roleGuard('CONSEILLER')] },
+  { path: 'notifications', component: Notifications, canActivate: [roleGuard('CLIENT')] },
 ];
