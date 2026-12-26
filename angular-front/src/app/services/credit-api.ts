@@ -29,4 +29,11 @@ export class CreditApi {
     if (to) params = params.set('to', to);
     return this.http.get<CreditStats>(`${this.base}/stats`, { params });
   }
+
+  linkCode() {
+    return this.http.post<{ code: string; expiresAt: string }>(`${this.base}/telegram/link-code`, {});
+  }
+  telegramStatus() {
+    return this.http.get<{ linked: boolean }>(`${this.base}/telegram/status`);
+  }
 }
