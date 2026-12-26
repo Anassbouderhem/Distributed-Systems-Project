@@ -1,5 +1,7 @@
 package net.bouderhem.ebankbot.agents;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
@@ -14,6 +16,7 @@ import java.util.Arrays;
 @Service
 public class EbankAIAgent {
     private ChatClient chatClient;
+    private static final Logger log = LoggerFactory.getLogger(EbankAIAgent.class);
 
     public EbankAIAgent(ChatClient.Builder chatClient, ChatMemory chatMemory, ToolCallbackProvider tools){
         ToolCallbackProvider llmTools = () -> Arrays.stream(tools.getToolCallbacks())
@@ -27,8 +30,10 @@ public class EbankAIAgent {
                         Si l'utilisateur veut demander un crédit, expliquez-lui de taper /credit.
                         """)
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
-                .defaultToolCallbacks(tools)
+                .defaultToolCallbacks(llmTools)
                 .build();
+        log.info("Outils proposes au LLM : {}", Arrays.stream(llmTools.getToolCallbacks())
+                .map(t -> t.getToolDefinition().name()).toList());
     }
     public String chat(Prompt prompt, String conversationId){
         return chatClient.prompt(prompt)
