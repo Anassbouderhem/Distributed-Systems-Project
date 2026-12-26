@@ -2,6 +2,7 @@ package net.bouderhem.ebankbot.telegram;
 
 import jakarta.annotation.PostConstruct;
 import net.bouderhem.ebankbot.agents.EbankAIAgent;
+import net.bouderhem.ebankbot.credit.CreditConversation;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.content.Media;
@@ -29,12 +30,14 @@ import java.util.List;
 public class TelegramBot extends TelegramLongPollingBot {
     private final String telegramBotToken;
     private final EbankAIAgent aiAgent;
+    private final CreditConversation creditConversation;
 
     public TelegramBot(@Value("${telegram.token}") String telegramBotToken,
-                       EbankAIAgent aiAgent) {
+                       EbankAIAgent aiAgent, CreditConversation creditConversation) {
         super(telegramBotToken);
         this.telegramBotToken = telegramBotToken;
         this.aiAgent = aiAgent;
+        this.creditConversation = creditConversation;
     }
 
     @PostConstruct
@@ -56,6 +59,15 @@ public class TelegramBot extends TelegramLongPollingBot {
             Long chatId = message.getChatId();
             String messageText = message.getText();
             String caption = message.getCaption();
+
+            // Commandes et dialogue de crédit gérés par le code pas par le LLM
+            if (messageText != null && !message.hasPhoto()) {
+                String reply = creditConversation.handle(chatId, messageText);
+                if (reply != null) {
+                    sendTextMessage(chatId, reply);
+                    return;
+                }
+            }
 
             List<Media> mediaList = new ArrayList<>();
             if (message.hasPhoto()) {
