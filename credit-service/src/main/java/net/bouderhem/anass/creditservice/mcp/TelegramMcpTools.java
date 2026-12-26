@@ -6,12 +6,17 @@ import net.bouderhem.anass.creditservice.entities.CreditRequest;
 import net.bouderhem.anass.creditservice.enums.Channel;
 import net.bouderhem.anass.creditservice.services.CreditService;
 import net.bouderhem.anass.creditservice.services.TelegramLinkService;
+import org.springframework.ai.mcp.annotation.McpMeta;
 import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Component
 public class TelegramMcpTools {
@@ -20,6 +25,8 @@ public class TelegramMcpTools {
     private final TelegramLinkService links;
     private final CreditService credits;
     private final Validator validator;
+    private static final DateTimeFormatter DATE =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.systemDefault());
 
     public TelegramMcpTools(TelegramLinkService links, CreditService credits, Validator validator) {
         this.links = links;
@@ -62,6 +69,45 @@ public class TelegramMcpTools {
         // Même méthode de service que le canal Angular : mêmes règles, mêmes événements Kafka
         CreditRequest saved = credits.create(clientId.get(), toForm(amount, durationMonths), Channel.TELEGRAM);
         return "OK:" + saved.getReference();
+    }
+
+    @McpTool(name = "my_credit_requests",
+            description = "Liste les demandes de crédit du client qui discute avec le bot Telegram : référence, montant, durée, statut, "
+                    + "date de dépôt et motif de la décision. Le client est identifié par le système, jamais par la conversation. "
+                    + "Retourne NOT_LINKED si le chat n'est pas associé à un compte E-Bank, NONE si aucune demande ne correspond.")
+    public String myCreditRequests(
+            @McpToolParam(description = "Référence précise à consulter, par exemple CR-1A2B3C4D. Facultatif : sans référence, les demandes récentes sont listées.",
+                    required = false) String reference,
+            McpMeta meta) {
+        Object chatId = meta == null ? null : meta.get("chatId");
+        if (chatId == null) {
+            return "NOT_LINKED";
+        }
+        Optional<String> clientId = links.clientIdOf(chatId.toString());
+        if (clientId.isEmpty()) {
+            return "NOT_LINKED";
+        }
+        List<CreditRequest> mine = credits.findMine(clientId.get()).stream()
+                .filter(c -> reference == null || reference.isBlank()
+                        || c.getReference().equalsIgnoreCase(reference.trim()))
+                .limit(10)
+                .toList();
+        if (mine.isEmpty()) {
+            return "NONE";
+        }
+        return mine.stream().map(this::describe).collect(Collectors.joining("\n"));
+    }
+
+    private String describe(CreditRequest c) {
+        String label = switch (c.getStatus()) {
+            case EN_ATTENTE -> "En attente";
+            case ACCEPTEE -> "Acceptée";
+            case REFUSEE -> "Refusée";
+        };
+        String line = c.getReference() + " : " + c.getAmount().stripTrailingZeros().toPlainString()
+                + " MAD sur " + c.getDurationMonths() + " mois, " + label
+                + ", déposée le " + DATE.format(c.getCreatedAt());
+        return c.getDecisionReason() == null ? line : line + ", motif : " + c.getDecisionReason();
     }
 
     private boolean isValid(double amount, int durationMonths) {
