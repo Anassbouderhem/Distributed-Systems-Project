@@ -188,6 +188,7 @@ public <Type> <nomDeLaMethode>(...) { ... }
 | ebank-service | `getAllBankAccounts` | Récupérer tous les comptes bancaires |
 | ebank-service | `getBankAccountById` | Récupérer un compte bancaire par son identifiant, avec les informations du client associé |
 | ebank-service | `save` | Créer un compte bancaire en vérifiant le client associé |
+
 ![Outils MCP exposés](screenshots/mcp-tools1.png)
 ![Outils MCP exposés](screenshots/mcp-tools2.png)
 
