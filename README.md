@@ -430,4 +430,39 @@ Il consomme `credit.decided` (groupe `notification-service`) et enregistre une n
 ![Notification après redémarrage](screenshots/notification-restart.png)
 
 ![Rejeu sans doublon](screenshots/notification-replay.png)
+
+## Dépôt de crédit via Telegram (MCP)
+
+### Parcours
+
+1. **Association** : le client connecté dans Angular génère un code à usage unique (10 minutes), puis envoie `/link CODE` au bot. Le `credit-service` relie alors le chat Telegram à l'identité Keycloak du client (`sub`).
+2. **Dépôt** : `/credit`, montant, durée, récapitulatif, réponse `OUI` explicite. Le bot appelle alors l'outil MCP `internal_submit_credit` du `credit-service`. Le même service valide et enregistre la demande (canal `TELEGRAM`) et publie l'événement Kafka.
+3. **Interruption** : tant que le client n'a pas répondu `OUI`, l'état n'existe qu'en mémoire du bot (expiration après 10 minutes). Aucun appel n'est fait, aucune demande n'est créée.
+
+### Choix de sécurité
+
+- La confirmation est imposée par le code du bot, pas par le prompt du LLM.
+- Le `chatId` provient du message Telegram, jamais d'un paramètre choisi par le LLM.
+- Les outils `internal_*` sont retirés de la liste des outils proposés au LLM.
+- Le endpoint `/mcp` du `credit-service` exige l'en-tête `X-Service-Key` (variable `BOT_SERVICE_KEY`).
+- Limite connue : clé partagée plutôt que client Keycloak (client credentials).
+
+### Outils MCP du credit-service
+
+| Outil | Rôle |
+|---|---|
+| `internal_link_telegram` | Associer un chat à un client avec un code |
+| `internal_telegram_status` | Vérifier l'association d'un chat |
+| `internal_check_credit` | Valider montant et durée sans rien enregistrer |
+| `internal_submit_credit` | Enregistrer la demande après confirmation |
+
+![Liaison Angular](screenshots/telegram-link-angular.png)
+
+![Liaison Telegram](screenshots/telegram-link-chat.png)
+
+![Dépôt Telegram](screenshots/telegram-depot-chat.png)
+
+![Demande Telegram dans Angular](screenshots/telegram-depot-angular.png)
+
+![Dépôt interrompu](screenshots/telegram-interrompu.png)
 ---
