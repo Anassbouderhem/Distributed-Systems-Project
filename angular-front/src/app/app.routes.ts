@@ -7,6 +7,7 @@ import {AdvisorCredits} from './advisor-credits/advisor-credits';
 import {roleGuard} from './guards/role-guard';
 import {Dashboard} from './dashboard/dashboard';
 import {Notifications} from './notifications/notifications';
+import {TelegramLink} from './telegram-link/telegram-link';
 
 export const routes: Routes = [
   {path:"accounts", component : Accounts},
@@ -16,4 +17,5 @@ export const routes: Routes = [
   { path: 'advisor/credits', component: AdvisorCredits, canActivate: [roleGuard('CONSEILLER')] },
   { path: 'advisor/dashboard', component: Dashboard, canActivate: [roleGuard('CONSEILLER')] },
   { path: 'notifications', component: Notifications, canActivate: [roleGuard('CLIENT')] },
+  { path: 'telegram', component: TelegramLink, canActivate: [roleGuard('CLIENT')] },
 ];
