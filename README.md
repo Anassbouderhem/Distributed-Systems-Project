@@ -383,4 +383,51 @@ Le conseiller consulte les demandes des deux canaux (Angular et Telegram), les a
 ![Statistiques conseiller filtrées](screenshots/credit-stats-filtrees.png)
 
 ![Statistiques interdites à un client](screenshots/credit-stats-interdit.png)
+
+## Événements Kafka et notifications
+
+### Configuration de Kafka
+
+Kafka est lancé avec Docker Compose (image `apache/kafka`, mode KRaft, un seul nœud, port 9092) :
+
+```bash
+docker compose up -d
+```
+
+Vérifier les topics (créés automatiquement par le `credit-service` au démarrage) :
+
+```bash
+docker exec ebank-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
+```
+
+| Topic | Contenu | Clé Kafka |
+|---|---|---|
+| `credit.submitted` | Dépôt d'une demande (Angular ou Telegram) | référence de la demande |
+| `credit.decided` | Décision du conseiller | référence de la demande |
+
+Chaque événement est un JSON avec un `eventId` unique (UUID). Il est publié **après le commit** de la base (`@TransactionalEventListener(AFTER_COMMIT)`). Si Kafka est indisponible, la demande reste enregistrée et l'erreur est journalisée. Une amélioration possible serait un pattern *outbox*.
+
+![Topics Kafka](screenshots/kafka-topics.png)
+
+![Événement credit.submitted](screenshots/kafka-submitted.png)
+
+![Événement credit.decided](screenshots/kafka-decided.png)
+
+### Notification-Service (port 8060)
+
+Il consomme `credit.decided` (groupe `notification-service`) et enregistre une notification dans sa propre base. **Idempotence** : l'`eventId` est unique en base, et un événement déjà traité est ignoré. Le client consulte ses notifications dans Angular (`GET /notifications/me`).
+
+![Notifications du client](screenshots/notification-angular.png)
+
+### Scénarios de test Kafka
+
+| Scénario | Résultat attendu |
+|---|---|
+| Décision traitée | Une notification apparaît dans l'espace du client |
+| Consommateur arrêté pendant la décision, puis redémarré | La notification est reçue après le redémarrage |
+| Rejeu des événements (reset des offsets) | Aucun doublon de notification |
+
+![Notification après redémarrage](screenshots/notification-restart.png)
+
+![Rejeu sans doublon](screenshots/notification-replay.png)
 ---
