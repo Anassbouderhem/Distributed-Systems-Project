@@ -107,3 +107,20 @@ Authorization: Bearer {{conseiller}}
 ### Un client demande le tableau de bord
 GET http://localhost:8059/credits/stats
 Authorization: Bearer {{client1}}
+
+### MCP sans clé de service (attendu : 401)
+POST {{host}}/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}
+
+
+### MCP avec la clé de service
+POST http://localhost:8059/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+X-Service-Key: bot-key
+
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}
+
