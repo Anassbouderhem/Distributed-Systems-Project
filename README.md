@@ -505,7 +505,7 @@ Un outil MCP `my_credit_requests` permet au client de consulter le statut de **s
 
 Cette vidéo présente le fonctionnement global de la plateforme.
 
-[▶️ Regarder la vidéo de démonstration](docs/demo/demo.mp4)
+[Regarder la vidéo de démonstration](docs/demo/demo.mp4)
 
 
 ---
