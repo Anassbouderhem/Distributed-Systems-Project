@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
 import java.util.Arrays;
+import java.util.Map;
 
 @Service
 public class EbankAIAgent {
@@ -28,6 +29,7 @@ public class EbankAIAgent {
                         à propos des clients et des comptes bancaires, en fonction du contexte fourni.
                         Si aucun contexte n'est fourni, répond avec JE NE SAIS PAS
                         Si l'utilisateur veut demander un crédit, expliquez-lui de taper /credit.
+                        Pour connaître l'état des demandes de crédit de l'utilisateur, utilisez l'outil my_credit_requests.
                         """)
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                 .defaultToolCallbacks(llmTools)
@@ -35,9 +37,14 @@ public class EbankAIAgent {
         log.info("Outils proposes au LLM : {}", Arrays.stream(llmTools.getToolCallbacks())
                 .map(t -> t.getToolDefinition().name()).toList());
     }
-    public String chat(Prompt prompt, String conversationId){
+    public String chat(Prompt prompt, String conversationId) {
+        return chat(prompt, conversationId, Map.of());
+    }
+
+    public String chat(Prompt prompt, String conversationId, Map<String, Object> toolContext) {
         return chatClient.prompt(prompt)
                 .advisors(a -> a.param("chat_memory_conversation_id", conversationId))
+                .toolContext(toolContext)
                 .call().content();
     }
 
