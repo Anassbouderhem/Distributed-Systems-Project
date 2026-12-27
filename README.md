@@ -466,4 +466,39 @@ Il consomme `credit.decided` (groupe `notification-service`) et enregistre une n
 ![Demande Telegram dans Angular](screenshots/telegram-depot-angular.png)
 
 ![Dépôt interrompu](screenshots/telegram-interrompu.png)
+
+## Guide de lancement
+
+| Ordre | Composant | Port | Lancement |
+|---|---|---|---|
+| 1 | Keycloak | 8080 | `kc start-dev`, puis import de `keycloak/ebank-realm.json` |
+| 2 | Kafka | 9092 | `docker compose up -d` |
+| 3 | discovery-service | 8761 | `./mvnw spring-boot:run` |
+| 4 | credit-service | 8059 | `./mvnw spring-boot:run` |
+| 5 | notification-service | 8060 | `./mvnw spring-boot:run` |
+| 6 | customer-service, ebank-service | 8056, 8057 | `./mvnw spring-boot:run` |
+| 7 | gateway-service | 9999 | `./mvnw spring-boot:run` |
+| 8 | ebank-bot | 8058 | variables d'environnement requises (jetons et clé Gemini), puis `./mvnw spring-boot:run` |
+| 9 | Angular | 4200 | `npm install` puis `ng serve` |
+
+### Comptes de démonstration (Keycloak, realm `ebank`)
+
+| Compte | Rôle | Mot de passe |
+|---|---|---|
+| `client1` | CLIENT | `1234` |
+| `client2` | CLIENT | `1234` |
+| `conseiller1` | CONSEILLER | `1234` |
+
+## Extension : suivi des demandes via Telegram
+
+Un outil MCP `my_credit_requests` permet au client de consulter le statut de **ses propres** demandes depuis le chatbot, par la commande `/demandes` ou en langage naturel. Le client est identifié par la liaison chat Telegram / identité Keycloak. Le `chatId` voyage dans les métadonnées MCP (`_meta`) renseignées par le code du bot : le LLM ne peut ni le choisir ni le modifier, et l'outil ne lit que les demandes du client lié.
+
+![Outils proposés au LLM](screenshots/suivi-outils-llm.png)
+
+![Commande /demandes](screenshots/suivi-commande.png)
+
+![Question en langage naturel](screenshots/suivi-llm.png)
+
+![Isolation entre clients](screenshots/suivi-isolation.png)
+
 ---
