@@ -506,6 +506,5 @@ Un outil MCP `my_credit_requests` permet au client de consulter le statut de **s
 Cette vidéo présente le fonctionnement global de la plateforme.
 
 [Regarder la vidéo de démonstration](https://github.com/Anassbouderhem/Distributed-Systems-Project/raw/refs/heads/main/docs/demo/demo.mp4)
-
-
+[Consulter les fichiers de démonstration](https://github.com/Anassbouderhem/Distributed-Systems-Project/tree/main/docs/demo)
 ---
