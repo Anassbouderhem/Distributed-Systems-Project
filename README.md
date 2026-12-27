@@ -16,7 +16,7 @@ Distributed-Systems-Project
 
 ## Architecture
 
-![Architecture globale](screenshots/architecture.png)
+![Architecture globale](docs/screenshots/architecture.png)
 
 ---
 
@@ -35,7 +35,7 @@ eureka:
     fetch-registry: false
 ```
 
-![Dashboard Eureka](screenshots/eureka-dashboard.png)
+![Dashboard Eureka](docs/screenshots/eureka-dashboard.png)
 
 ## Customer-Service
 
@@ -47,9 +47,9 @@ Service de gestion des clients (port `<8056>`), avec Spring Data JPA et une base
 | GET | `/customers/{id}` | Consultation d'un client |
 | POST | `/customers` | Ajout d'un client |
 
-![Structure de customer-service](screenshots/customer-structure.png)
+![Structure de customer-service](docs/screenshots/customer-structure.png)
 
-![Base de données de customer-service](screenshots/customer-db.png)
+![Base de données de customer-service](docs/screenshots/customer-db.png)
 
 ## EBank-Service
 
@@ -61,9 +61,9 @@ Service de gestion des comptes bancaires (port `<8057>`). Chaque compte est ratt
 | GET | `/accounts/{id}` | Consultation d'un compte avec son client |
 | POST | `/accounts` | Création d'un compte |
 
-![Structure de ebank-service](screenshots/ebank-structure.png)
+![Structure de ebank-service](docs/screenshots/ebank-structure.png)
 
-![Base de données de ebank-service](screenshots/ebank-db.png)
+![Base de données de ebank-service](docs/screenshots/ebank-db.png)
 
 ## Communication avec OpenFeign
 
@@ -77,7 +77,7 @@ public interface CustomerRestClient {
 }
 ```
 
-![Résultat de l'appel Feign](screenshots/feign-result.png)
+![Résultat de l'appel Feign](docs/screenshots/feign-result.png)
 
 ## Tolérance aux pannes avec Resilience4J
 
@@ -89,11 +89,11 @@ L'appel au service client est protégé par un circuit breaker. Lorsque Customer
 
 Cas normal :
 
-![Circuit breaker normal](screenshots/cb-normal.png)
+![Circuit breaker normal](docs/screenshots/cb-normal.png)
 
 Customer-Service arrêté, la méthode de repli répond :
 
-![Circuit breaker fallback](screenshots/cb-fallback.png)
+![Circuit breaker fallback](docs/screenshots/cb-fallback.png)
 
 ## Gateway
 
@@ -126,23 +126,23 @@ Avec le locator Eureka, la gateway crée automatiquement une route pour chaque s
 
 Exemple : `http://localhost:9999/CUSTOMER-SERVICE/customers`
 
-![Routage dynamique](screenshots/gateway-dynamic.png)
+![Routage dynamique](docs/screenshots/gateway-dynamic.png)
 ## Tests des services backend
 
 ### Postman
 
-![Postman GET](screenshots/postman-get.png)
+![Postman GET](docs/screenshots/postman-get.png)
 
-![Postman POST](screenshots/postman-post.png)
+![Postman POST](docs/screenshots/postman-post.png)
 
 
 ### Swagger-UI
 
 La documentation est générée avec Springdoc OpenAPI et accessible sur `/swagger-ui.html` pour chaque service.
 
-![Swagger Customer-Service](screenshots/swagger-customer.png)
+![Swagger Customer-Service](docs/screenshots/swagger-customer.png)
 
-![Swagger EBank-Service](screenshots/swagger-ebank.png)
+![Swagger EBank-Service](docs/screenshots/swagger-ebank.png)
 
 
 ---
@@ -167,7 +167,7 @@ telegram.token=${TELEGRAM_TOKEN}
 eureka.client.jersey.enabled=false
 ```
 
-![Structure de ebank-bot](screenshots/bot-structure.png)
+![Structure de ebank-bot](docs/screenshots/bot-structure.png)
 
 ## Exposition des micro-services via MCP
 
@@ -189,15 +189,15 @@ public <Type> <nomDeLaMethode>(...) { ... }
 | ebank-service | `getBankAccountById` | Récupérer un compte bancaire par son identifiant, avec les informations du client associé |
 | ebank-service | `save` | Créer un compte bancaire en vérifiant le client associé |
 
-![Outils MCP exposés](screenshots/mcp-tools1.png)
-![Outils MCP exposés](screenshots/mcp-tools2.png)
+![Outils MCP exposés](docs/screenshots/mcp-tools1.png)
+![Outils MCP exposés](docs/screenshots/mcp-tools2.png)
 
 
 ## Test des services via un client MCP
 
 Les outils sont testés avec `MCP Inspector`.
 
-![Test avec le client MCP](screenshots/mcp-client-test.png)
+![Test avec le client MCP](docs/screenshots/mcp-client-test.png)
 
 ## Test du chatbot
 
@@ -205,7 +205,7 @@ Les outils sont testés avec `MCP Inspector`.
 
 Requête : `GET http://localhost:8058/chat?query=Donnez%20moi%20la%20liste%20des%20comptes%20sous%20forme%20du%20tableau`
 
-![Test REST du chatbot](screenshots/chatbot-rest.png)
+![Test REST du chatbot](docs/screenshots/chatbot-rest.png)
 
 ### Telegram
 
@@ -213,7 +213,7 @@ Le chatbot est intégré à Telegram à l'aide de la bibliothèque TelegramBots 
 
 Le bot prend également en charge les messages contenant des images, transmises à l'agent IA pour analyse.
 
-![Chatbot sur Telegram](screenshots/chatbot-telegram.png)
+![Chatbot sur Telegram](docs/screenshots/chatbot-telegram.png)
 
 ### Discord
 
@@ -221,7 +221,7 @@ Le chatbot est intégré à Discord à l'aide de `spring-boot-starter-discord`. 
 
 Les messages envoyés par des bots sont ignorés afin d'éviter les boucles de réponses.
 
-![Chatbot sur Discord](screenshots/chatbot-discord.png)
+![Chatbot sur Discord](docs/screenshots/chatbot-discord.png)
 
 ---
 
@@ -250,25 +250,25 @@ Les requêtes se trouvent dans `credit-service/requests.http` et s'exécutent da
 
 La demande est créée (`201`) avec une référence et le statut `EN_ATTENTE`.
 
-![Dépôt d'une demande](screenshots/credit-depot.png)
+![Dépôt d'une demande](docs/screenshots/credit-depot.png)
 
 #### Consultation de mes demandes
 
 Le client retrouve ses propres demandes (`200`).
 
-![Mes demandes](screenshots/credit-mes-demandes.png)
+![Mes demandes](docs/screenshots/credit-mes-demandes.png)
 
 #### Consultation par un autre client
 
 L'accès à la demande d'un autre client est refusé (`403`).
 
-![Accès interdit](screenshots/credit-acces-interdit.png)
+![Accès interdit](docs/screenshots/credit-acces-interdit.png)
 
 #### Décision du conseiller
 
 La demande est acceptée avec un motif (`200`).
 
-![Décision du conseiller](screenshots/credit-decision.png)
+![Décision du conseiller](docs/screenshots/credit-decision.png)
 
 
 Règles de validation : montant entre 1 000 et 1 000 000, durée entre 6 et 360 mois, motif obligatoire (250 caractères maximum).
@@ -288,7 +288,7 @@ Comptes de démonstration (mot de passe `1234`) : `client1`, `client2`, `conseil
 
 Démarrer Keycloak en local (`kc start-dev`, port 8080), puis importer `keycloak/ebank-realm.json` depuis la console d'administration (Create realm → Browse).
 
-![Realm ebank](screenshots/keycloak.png)
+![Realm ebank](docs/screenshots/keycloak.png)
 
 ### Lancement
 
@@ -307,83 +307,83 @@ Les requêtes se trouvent dans `credit-service/requests.http` et s'exécutent da
 
 Le client s'authentifie auprès de Keycloak et reçoit un token JWT.
 
-![Token client1](screenshots/credit-token.png)
+![Token client1](docs/screenshots/credit-token.png)
 
 #### Dépôt d'une demande valide
 
 La demande est créée (`201`) avec une référence et le statut `EN_ATTENTE`.
 
-![Dépôt d'une demande](screenshots/credit-depot-security.png)
+![Dépôt d'une demande](docs/screenshots/credit-depot-security.png)
 
 #### Consultation de mes demandes
 
 Le client retrouve ses propres demandes (`200`).
 
-![Mes demandes](screenshots/credit-mes-demandes-security.png)
+![Mes demandes](docs/screenshots/credit-mes-demandes-security.png)
 
 #### Consultation par un autre client
 
 L'accès à la demande d'un autre client est refusé (`403`).
 
-![Accès interdit](screenshots/credit-acces-interdit-security.png)
+![Accès interdit](docs/screenshots/credit-acces-interdit-security.png)
 
 #### Un client n'accède pas aux fonctions du conseiller
 
 Un client ne peut ni lister toutes les demandes ni prendre une décision (`403`).
 
-![Rôle interdit](screenshots/credit-role-interdit-security.png)
+![Rôle interdit](docs/screenshots/credit-role-interdit-security.png)
 
 #### Le conseiller liste toutes les demandes
 
 Le conseiller voit les demandes de tous les clients (`200`).
 
-![Liste du conseiller](screenshots/credit-liste-conseiller-security.png)
+![Liste du conseiller](docs/screenshots/credit-liste-conseiller-security.png)
 
 #### Décision du conseiller
 
 La demande est acceptée avec un motif (`200`). Une seconde décision sur la même demande est refusée (`409`).
 
-![Décision du conseiller](screenshots/credit-decision-security.png)
+![Décision du conseiller](docs/screenshots/credit-decision-security.png)
 
 #### Requête sans token
 
 Sans authentification, l'API répond `401`.
 
-![Sans token](screenshots/credit-sans-token.png)
+![Sans token](docs/screenshots/credit-sans-token.png)
 
 ### Interface Angular (client)
 
 Connexion via Keycloak (OpenID Connect, PKCE) puis dépôt d'une demande en deux temps : saisie, récapitulatif, confirmation explicite. La référence est affichée après le dépôt.
 
-![Connexion Keycloak](screenshots/angular-login.png)
+![Connexion Keycloak](docs/screenshots/angular-login.png)
 
-![Formulaire de dépôt](screenshots/angular-depot-form.png)
+![Formulaire de dépôt](docs/screenshots/angular-depot-form.png)
 
-![Confirmation](screenshots/angular-depot-confirm.png)
+![Confirmation](docs/screenshots/angular-depot-confirm.png)
 
-![Référence reçue](screenshots/angular-depot-reference.png)
+![Référence reçue](docs/screenshots/angular-depot-reference.png)
 
-![Mes demandes](screenshots/angular-mes-demandes.png)
+![Mes demandes](docs/screenshots/angular-mes-demandes.png)
 
 ### Interface Angular (conseiller)
 
 Le conseiller consulte les demandes des deux canaux (Angular et Telegram), les accepte ou les refuse avec un motif, et suit les indicateurs. Le filtre de période porte sur la date de dépôt.
 
-![Tableau de bord](screenshots/angular-dashboard.png)
+![Tableau de bord](docs/screenshots/angular-dashboard.png)
 
-![Décision avec motif](screenshots/angular-conseiller-decision.png)
+![Décision avec motif](docs/screenshots/angular-conseiller-decision.png)
 
-![Tableau de bord](screenshots/angular-dashboard.png)
+![Tableau de bord](docs/screenshots/angular-dashboard.png)
 
-![Statut mis à jour côté client](screenshots/angular-client-statut.png)
+![Statut mis à jour côté client](docs/screenshots/angular-client-statut.png)
 
 #### Tests de l'API du tableau de bord
 
-![Statistiques conseiller](screenshots/credit-stats.png)
+![Statistiques conseiller](docs/screenshots/credit-stats.png)
 
-![Statistiques conseiller filtrées](screenshots/credit-stats-filtrees.png)
+![Statistiques conseiller filtrées](docs/screenshots/credit-stats-filtrees.png)
 
-![Statistiques interdites à un client](screenshots/credit-stats-interdit.png)
+![Statistiques interdites à un client](docs/screenshots/credit-stats-interdit.png)
 
 ## Événements Kafka et notifications
 
@@ -408,17 +408,17 @@ docker exec ebank-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localh
 
 Chaque événement est un JSON avec un `eventId` unique (UUID). Il est publié **après le commit** de la base (`@TransactionalEventListener(AFTER_COMMIT)`). Si Kafka est indisponible, la demande reste enregistrée et l'erreur est journalisée. Une amélioration possible serait un pattern *outbox*.
 
-![Topics Kafka](screenshots/kafka-topics.png)
+![Topics Kafka](docs/screenshots/kafka-topics.png)
 
-![Événement credit.submitted](screenshots/kafka-submitted.png)
+![Événement credit.submitted](docs/screenshots/kafka-submitted.png)
 
-![Événement credit.decided](screenshots/kafka-decided.png)
+![Événement credit.decided](docs/screenshots/kafka-decided.png)
 
 ### Notification-Service (port 8060)
 
 Il consomme `credit.decided` (groupe `notification-service`) et enregistre une notification dans sa propre base. **Idempotence** : l'`eventId` est unique en base, et un événement déjà traité est ignoré. Le client consulte ses notifications dans Angular (`GET /notifications/me`).
 
-![Notifications du client](screenshots/notification-angular.png)
+![Notifications du client](docs/screenshots/notification-angular.png)
 
 ### Scénarios de test Kafka
 
@@ -428,9 +428,9 @@ Il consomme `credit.decided` (groupe `notification-service`) et enregistre une n
 | Consommateur arrêté pendant la décision, puis redémarré | La notification est reçue après le redémarrage |
 | Rejeu des événements (reset des offsets) | Aucun doublon de notification |
 
-![Notification après redémarrage](screenshots/notification-restart.png)
+![Notification après redémarrage](docs/screenshots/notification-restart.png)
 
-![Rejeu sans doublon](screenshots/notification-replay.png)
+![Rejeu sans doublon](docs/screenshots/notification-replay.png)
 
 ## Dépôt de crédit via Telegram (MCP)
 
@@ -457,15 +457,15 @@ Il consomme `credit.decided` (groupe `notification-service`) et enregistre une n
 | `internal_check_credit` | Valider montant et durée sans rien enregistrer |
 | `internal_submit_credit` | Enregistrer la demande après confirmation |
 
-![Liaison Angular](screenshots/telegram-link-angular.png)
+![Liaison Angular](docs/screenshots/telegram-link-angular.png)
 
-![Liaison Telegram](screenshots/telegram-link-chat.png)
+![Liaison Telegram](docs/screenshots/telegram-link-chat.png)
 
-![Dépôt Telegram](screenshots/telegram-depot-chat.png)
+![Dépôt Telegram](docs/screenshots/telegram-depot-chat.png)
 
-![Demande Telegram dans Angular](screenshots/telegram-depot-angular.png)
+![Demande Telegram dans Angular](docs/screenshots/telegram-depot-angular.png)
 
-![Dépôt interrompu](screenshots/telegram-interrompu.png)
+![Dépôt interrompu](docs/screenshots/telegram-interrompu.png)
 
 ## Guide de lancement
 
@@ -493,12 +493,19 @@ Il consomme `credit.decided` (groupe `notification-service`) et enregistre une n
 
 Un outil MCP `my_credit_requests` permet au client de consulter le statut de **ses propres** demandes depuis le chatbot, par la commande `/demandes` ou en langage naturel. Le client est identifié par la liaison chat Telegram / identité Keycloak. Le `chatId` voyage dans les métadonnées MCP (`_meta`) renseignées par le code du bot : le LLM ne peut ni le choisir ni le modifier, et l'outil ne lit que les demandes du client lié.
 
-![Outils proposés au LLM](screenshots/suivi-outils-llm.png)
+![Outils proposés au LLM](docs/screenshots/suivi-outils-llm.png)
 
-![Commande /demandes](screenshots/suivi-commande.png)
+![Commande /demandes](docs/screenshots/suivi-commande.png)
 
-![Question en langage naturel](screenshots/suivi-llm.png)
+![Question en langage naturel](docs/screenshots/suivi-llm.png)
 
-![Isolation entre clients](screenshots/suivi-isolation.png)
+![Isolation entre clients](docs/screenshots/suivi-isolation.png)
+
+## Démonstration du projet
+
+Cette vidéo présente le fonctionnement global de la plateforme.
+
+[▶️ Regarder la vidéo de démonstration](docs/demo/demo.mp4)
+
 
 ---
