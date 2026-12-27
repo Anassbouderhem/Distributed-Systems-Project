@@ -25,6 +25,7 @@ import org.telegram.telegrambots.updatesreceivers.DefaultBotSession;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class TelegramBot extends TelegramLongPollingBot {
@@ -97,7 +98,8 @@ public class TelegramBot extends TelegramLongPollingBot {
                     .build();
 
             sendTypingAction(chatId);
-            String answer = aiAgent.chat(new Prompt(userMessage), String.valueOf(chatId));
+            String answer = aiAgent.chat(new Prompt(userMessage), String.valueOf(chatId),
+                    Map.of("chatId", String.valueOf(chatId)));
             sendTextMessage(chatId, answer);
         } catch (Exception e) {
             throw new RuntimeException(e);
