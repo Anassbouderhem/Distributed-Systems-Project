@@ -1,5 +1,6 @@
 package net.bouderhem.ebankbot.credit;
 
+import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.stereotype.Component;
@@ -39,12 +40,20 @@ public class CreditMcpClient {
                 Map.of("chatId", chatId, "amount", amount, "durationMonths", durationMonths));
     }
 
+    public String myRequests(String chatId) {
+        return call("my_credit_requests", Map.of(), new ToolContext(Map.of("chatId", chatId)));
+    }
+
     private String call(String toolName, Map<String, Object> arguments) {
+        return call(toolName, arguments, null);
+    }
+
+    private String call(String toolName, Map<String, Object> arguments, ToolContext toolContext) {
         ToolCallback tool = Arrays.stream(tools.getToolCallbacks())
                 .filter(t -> t.getToolDefinition().name().endsWith(toolName))
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Outil MCP introuvable : " + toolName));
-        String raw = tool.call(mapper.writeValueAsString(arguments));
+        String raw = tool.call(mapper.writeValueAsString(arguments), toolContext);
         McpText[] content = mapper.readValue(raw, McpText[].class);
         return content.length == 0 ? "" : content[0].text();
     }

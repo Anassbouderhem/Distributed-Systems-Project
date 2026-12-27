@@ -89,6 +89,9 @@ public class CreditConversation {
             case "/credit" -> {
                 return start(chatId);
             }
+            case "/demandes" -> {
+                return myRequests(chatId);
+            }
             case "/cancel" -> {
                 return cancel(chatId);
             }
@@ -204,5 +207,13 @@ public class CreditConversation {
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+    private String myRequests(long chatId) {
+        String result = credit.myRequests(String.valueOf(chatId));
+        return switch (result) {
+            case "NOT_LINKED" -> NOT_LINKED;
+            case "NONE" -> "Vous n'avez aucune demande de crédit pour le moment. Tapez /credit pour en déposer une.";
+            default -> "Vos dernières demandes :\n" + result;
+        };
     }
 }
